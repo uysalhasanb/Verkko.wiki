@@ -39,3 +39,34 @@ Esim. halutaan muodostaa yhteys palvelimeen `sql1.starasoft.intra`:
 4. Koska koneet ovat samassa verkossa pitää selvittää palvelimen MAC-osoite. Se saadaan selville **Address Resolution Protocol**:n avulla lähittämällä ns. ARP-kysely kaikille lähiverkon koneille "192.168.196.10 kerro MAC-osoitteesi". Kone jolla on tuo osoite, vastaa ja kertoo oman MAC-osoitteensa tyyliin "192.168.196.10 on A0-00-5D-36-FF-D2" 
 5. Työasema tallentaa tämän tiedon omaan ARP-välimuistiinsa (Windows-koneessa 4 min. ajaksi).
 6. Työasema lähettää viestin tähän osoitteeseen, jonka lähiverkon kytkin välittää oikeaan kaapeliin. 
+
+
+
+
+
+
+
+
+Osoite tai peite | 1. oktetti | 2. oktetti | 3. oktetti | 4. oktetti
+|---|---|---|---|---
+Desimaali osoite (dot notation) | 179 | 123 | 65 | 100
+Binääriosoite | 1011 0011 | 0111 1011 | 0100 0001 | 0110 0100
+Binäärimaski | 1111 1111 | 1111 1111 | 1111 1111 | 0000 0000 
+Desimaalimaski | 255 | 255 | 255 | 0
+
+Maskin tarkoituksen on kertoa, kuinka monta bittiä osoitteesta kuuluu verkko-osaan. Windowsissa on perinteisesti suosittu tapaa, jossa muutetaan bittimaski desimaaliluvuksi okteteittain. Muissa käyttöjärjestelmissä kerrotaan yksinkertaisesti montako bittiä kuuluu verkko-osaan. Maskissa pitää aina olla katkeamaton 1-bittien ketju, jota seuraa katkeamaton 0-bittien ketju.
+
+### Luokalliset ja luokattomat osoitteet
+Alunperin IP-osoitteiden yhteydessä ei käytetty maskeja lainkaan (Class based addressing scheme). IP-osoitteet jaettiin osoiteluokkiin:
+
+|Luokka|Mistä - Mihin| Konemäärä / verkko|
+|---|---|---|
+A|1.0.0.0 - 127.255.255.255|16 milj.
+B|128.0.0.0 - 191.255.255.255| 65 534
+C|192.0.0.0 - 223.255.255.255|254
+D|224.0.0.0 - 239.255.255.255| Ryhmäosoitteet (multicast)
+E|239.0.0.0 - 254.255.255.255| Kokeilut ja protokollakehitys
+
+Luokallisten osoitteiden ongelmana on joko liian suuri tai liian pieni konemäärä verkkoa kohden. Tästä syystä siirryttiin käyttämään erillistä maskia, joka mahdollistaa vapaan  verkko- ja koneosan muodostamisen. Menetelmään viitataan usein termillä CIDR (Classless Inter Domain Routing).
+
+IP-osoite tarvitaan myös pelkälle verkolle ilman koneita. Se osoite, jossa koneosassa on pelkästään 0-bittejä on verkon osoite. Lisäksi tarvitaan yhteinen osoite verkon kaikille koneille. Sitä kutsutaan levitysosoitteeksi (broadcast). Osoite, jossa kaikki konebitit ovat 1-bittejä, on verkon levitysosoite. Esim. luokan verkossa `192.168.253.0` on verkon osoite. `192.168.253.255` osoitteeseen lähetetty viesti menee verkon kaikille koneille. Tarkkaan ottaen tämä on ns. suunnattu levitysviesti (directed broadcast). Yleislevitystiviesti käyttää osoitteena `255.255.255.255` osoitetta. Kun kone etsii DHCP-palvelinta se käyttää tätä osoitettv, koska sillä ei ole vielä mitään tietoja verkosta, jossa se on. 
