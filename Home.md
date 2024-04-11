@@ -70,3 +70,24 @@ E|239.0.0.0 - 254.255.255.255| Kokeilut ja protokollakehitys
 Luokallisten osoitteiden ongelmana on joko liian suuri tai liian pieni konemäärä verkkoa kohden. Tästä syystä siirryttiin käyttämään erillistä maskia, joka mahdollistaa vapaan  verkko- ja koneosan muodostamisen. Menetelmään viitataan usein termillä CIDR (Classless Inter Domain Routing).
 
 IP-osoite tarvitaan myös pelkälle verkolle ilman koneita. Se osoite, jossa koneosassa on pelkästään 0-bittejä on verkon osoite. Lisäksi tarvitaan yhteinen osoite verkon kaikille koneille. Sitä kutsutaan levitysosoitteeksi (broadcast). Osoite, jossa kaikki konebitit ovat 1-bittejä, on verkon levitysosoite. Esim. luokan verkossa `192.168.253.0` on verkon osoite. `192.168.253.255` osoitteeseen lähetetty viesti menee verkon kaikille koneille. Tarkkaan ottaen tämä on ns. suunnattu levitysviesti (directed broadcast). Yleislevitystiviesti käyttää osoitteena `255.255.255.255` osoitetta. Kun kone etsii DHCP-palvelinta se käyttää tätä osoitettv, koska sillä ei ole vielä mitään tietoja verkosta, jossa se on. 
+
+### Julkiset ja yksityiset osoitteet
+Julkisilla IP-osoitteilla voi käyttää suoraan internet-liikenteessä. Käytettävät IP-osoitteet on ostettava ja rekisteröitävä. Koska julkisten IPv4 osoitteiden pelättiin loppuvan määriteltiin IPv6-standardi, jossa osoitteen pituus on 128 bittiä ja johon sisältyy suoraan MAC-osoite. Yksityisiä IP-osoitteita puolestaan ei voi käyttää internet-liikenteessä, eikä kukaan voi reksiteröidä niitä itselleen. Yksityiset IP-osoitteet eli ns. intranet-osoitteet ilmenevät seuraavasta taulukosta:
+
+Luokka | Osoite-alueet
+-- | --
+A | 10.0.0.0
+B | 172.16-31.0.0
+C | 192.168.0 - 255.0
+
+Yksityisistä IP-osoitteista ei voi liikennöidä suoraan internettiin. Yksityinen IP-osoite on muutettava julkiseksi IP-osoitteeksi liikenteen mahdollistamiseksi. Tämä tehdään osoitteenkääntöpalvelun avulla. Palvelusta käytetään usein lyhennettä NAT (Network Address Translation). Pienissä yrityksissä ja kotiverkoissa kyseessä on yleensä NAPT (Network Address and Port Translation), josta käytetään myös lyhennettä PAT (Port-Address Translation)
+
+#### Socket
+TCP/IP-verkossa työasema muodostaa yhteyden palvelimeen IP-osoitteen ja palvelinsovelluksen käyttämän vakioidun porttinumeron perusteella. Esim. HTTP-protokolla käyttää TCP-porttia 80, SQL Server TCP-porttia 1433 ja PostgreSQL TCP-porttia 5432.
+
+![Screenshot 2024-04-11 105213](https://github.com/uysalhasanb/Verkko/assets/122529625/8aaaaba7-6f93-469e-9c70-360fbbe8d62a)
+
+Kun työasema haluaa muodostaa yhteyden palvelimeen sen pitää tietää etukäteen, mitä porttia palvelin sovellus käyttää (kuuntelee, listen) ja selvittää DNS-palvelimen kautta palvelimen IP-osoite. IP-osoite ja porttinumero yhdessä käytettävän kuljetustason protokollan kanssa muodostavat ns. socketin. Microsoft SQL Server:n tapauksessa kuljetustason protokollana on TCP (Transmission Control Protocol) ja porttinumerona oletuksena 1433. Yhteyden muodostuksen yhteydessä työasema kertoo oman sockettinsa tietot: IP-osoitteen ja porttinumeron. Työaseman porttinumerot ovat dynaamisia. Porttinumeroksi ilmoitetaan jokin käyttämätön portti (>1024). Tästä palvelin tietää mihin IP-osoitteeseen ja TCP-porttiin vastaukset pitää lähettää.
+
+#NAPT-palvelu Pienyrityksellä ja kotikäyttäjällä on yleensä vain yksi julkinen IP-osoite reitittimen internet-liitynnässä (WAN interface) ja tietokoneet käyttävät yksityisiä IP-osoitteita. Liikenteen mahdollistamiseksi yksityinen IP-osoite pitää muuttaa julkiseksi ja internetistä tulevien paluupakettien osalta julkinen osoite takaisin yksityiseksi. Seuraava taulukko havainnollistaa asiaa. Luokan 253 koneet muodostaa yhteyden Rasekon web-palvelimeen. Rasekon NAT-palvelimen käyttämä julkinen IP-osoite on 62.183.143.129.
+
